@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Desafío del Contentamiento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .quiz-card { min-height: 400px; display: flex; flex-direction: column; justify-content: space-between; }
+        .option-btn { transition: all 0.2s ease; border: 2px solid transparent; }
+        .option-btn:active { transform: scale(0.98); }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .progress-bar { transition: width 0.3s ease; }
+    </style>
+</head>
+<body class="bg-indigo-900 text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Pantalla de Inicio -->
+    <div id="start-screen" class="max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl text-center animate__animated animate__fadeIn">
+        <div class="mb-6 text-6xl">💎</div>
+        <h1 class="text-3xl font-extrabold text-indigo-900 mb-4">El Desafío del Contentamiento</h1>
+        <p class="text-gray-600 mb-8">¿Qué tan llena está tu "fuente"? Descúbrelo en este desafío de 10 preguntas sobre la verdadera plenitud.</p>
+        <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transform hover:-translate-y-1 transition">
+            ¡EMPEZAR JUEGO!
+        </button>
+    </div>
+
+    <!-- Pantalla de Preguntas -->
+    <div id="quiz-screen" class="hidden max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl animate__animated animate__fadeIn">
+        <div class="flex justify-between items-center mb-4">
+            <span id="question-count" class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Pregunta 1/10</span>
+            <div class="w-24 bg-gray-200 rounded-full h-2">
+                <div id="progress" class="bg-indigo-600 h-2 rounded-full progress-bar" style="width: 10%"></div>
+            </div>
+        </div>
+        
+        <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-tight">Cargando pregunta...</h2>
+        
+        <div id="options-container" class="space-y-3">
+            <!-- Opciones aquí -->
+        </div>
+
+        <div id="feedback" class="mt-6 hidden animate__animated animate__fadeInUp">
+            <div id="feedback-content" class="p-4 rounded-2xl text-sm mb-4"></div>
+            <button onclick="nextQuestion()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl">
+                CONTINUAR
+            </button>
+        </div>
+    </div>
+
+    <!-- Pantalla Final -->
+    <div id="result-screen" class="hidden max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl text-center animate__animated animate__zoomIn">
+        <div class="text-6xl mb-4">🙌</div>
+        <h2 class="text-3xl font-extrabold text-indigo-900 mb-2">¡Terminado!</h2>
+        <p class="text-gray-600 mb-6">Has completado el desafío de la Lección 04.</p>
+        <div class="bg-indigo-50 rounded-2xl p-6 mb-8">
+            <div class="text-sm text-indigo-600 font-bold uppercase mb-1">Tu Puntaje</div>
+            <div id="final-score" class="text-5xl font-black text-indigo-900">0/10</div>
+        </div>
+        <p id="final-message" class="text-gray-700 italic mb-8"></p>
+        <button onclick="location.reload()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-lg">
+            REINTENTAR
+        </button>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "🏦 SUBASTA: ¿Cuántos 'años de vida' darías por el Smartphone de última generación de Carmen?",
+                options: ["5 años", "25 años", "¡La mitad de mi vida!", "0 años. Estoy agradecido con el mío."],
+                correct: 3,
+                rationale: "¡Exacto! El contentamiento es disfrutar lo que posees sin que tu plenitud dependa de lo que te falta."
+            },
+            {
+                q: "✈️ SUBASTA: ¿Cuánto darías por un viaje de 15 días a Nueva York en lugar de ir al pueblo de tus abuelos?",
+                options: ["25 años", "¡Doy 50 años!", "Nada. Valoro el tiempo con mis abuelos.", "10 años"],
+                correct: 2,
+                rationale: "¡Correcto! El contentamiento permite ver el valor en lo sencillo y presente, sin envidiar lo de otros."
+            },
+            {
+                q: "🚗 SUBASTA: ¿Cuánto darías por el auto de Milton para no viajar más en transporte público?",
+                options: ["40 años", "¡Doy lo que sea!", "Nada. Dios conoce mi necesidad.", "20 años"],
+                correct: 2,
+                rationale: "El contentamiento es confiar en que el Padre conoce lo que necesitamos y nos da paz mientras esperamos."
+            },
+            {
+                q: "Según Romanos 8:28-29, ¿cuál es el 'bien' principal que Dios busca en nuestras circunstancias?",
+                options: ["Éxito material", "Felicidad sin problemas", "Reproducir la imagen de Jesús en nosotros", "Que se cumplan mis deseos"],
+                correct: 2,
+                rationale: "El mayor bien para Dios es que nos parezcamos más a Jesús en nuestra manera de pensar y vivir."
+            },
+            {
+                q: "En Juan 4:13-14, ¿qué sucede con quien bebe de las 'aguas' del mundo (fama, dinero, objetos)?",
+                options: ["Satisfecho para siempre", "Volverá a tener sed muy pronto", "No necesitará a Dios", "Se vuelve manantial"],
+                correct: 1,
+                rationale: "El consumismo genera un ciclo de insatisfacción; siempre queremos el siguiente modelo."
+            },
+            {
+                q: "¿Cuál es la definición correcta de 'Contentamiento'?",
+                options: ["Conformarse y no mejorar nada", "Disfrutar lo que tengo sin depender de lo que carezco", "Tener todo lo que deseo ya", "Ignorar los problemas"],
+                correct: 1,
+                rationale: "Es estar satisfecho hoy, sabiendo que mi valor está en Dios y no en mis cosas."
+            },
+            {
+                q: "En el caso 'Miradas', ¿qué actitud robó la alegría de Patricio y Lucas?",
+                options: ["La falta de dinero", "La comparación con los demás", "El cansancio", "La mala suerte"],
+                correct: 1,
+                rationale: "Al comparar su playa con Nueva York, lo que era 'fantástico' se volvió 'miserable'."
+            },
+            {
+                q: "¿Cómo ayuda el contentamiento a la ecología del planeta?",
+                options: ["No ayuda", "Nos obliga a no comprar nada", "Rompe el ciclo de consumir y tirar", "Nos hace odiar la tecnología"],
+                correct: 2,
+                rationale: "Al estar satisfechos con lo necesario, reducimos el desperdicio y cuidamos la creación de Dios."
+            },
+            {
+                q: "¿Por qué un cristiano puede dar gracias en situaciones duras?",
+                options: ["Porque no siente dolor", "Porque Dios las usa para madurar su carácter", "Porque es obligatorio", "Porque Dios causa el mal"],
+                correct: 1,
+                rationale: "La gratitud en la prueba reconoce que el 'entrenamiento' produce semejanza a Jesús."
+            },
+            {
+                q: "¿Cuál es la fuente definitiva de nuestra dignidad y valor?",
+                options: ["Nuestra cuenta bancaria", "Nuestra posición en Cristo como hijos", "Los likes en redes", "El estatus social"],
+                correct: 1,
+                rationale: "Somos valiosos porque somos amados por Dios y portadores de su imagen."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const data = quizData[currentQ];
+            document.getElementById('question-count').innerText = `Pregunta ${currentQ + 1}/${quizData.length}`;
+            document.getElementById('progress').style.width = `${((currentQ + 1) / quizData.length) * 100}%`;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('feedback').classList.add('hidden');
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-gray-50 hover:bg-indigo-50 font-semibold text-gray-700 border-2 border-transparent transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            if(answered) return;
+            answered = true;
+            const data = quizData[currentQ];
+            const btns = document.querySelectorAll('.option-btn');
+            
+            if(idx === data.correct) {
+                btns[idx].classList.add('correct');
+                score++;
+            } else {
+                btns[idx].classList.add('incorrect');
+                btns[data.correct].classList.add('correct');
+            }
+
+            const feedback = document.getElementById('feedback');
+            const feedbackContent = document.getElementById('feedback-content');
+            feedbackContent.className = idx === data.correct ? "p-4 rounded-2xl text-sm mb-4 bg-green-100 text-green-800" : "p-4 rounded-2xl text-sm mb-4 bg-red-100 text-red-800";
+            feedbackContent.innerHTML = `<strong>${idx === data.correct ? '¡Bien hecho!' : 'Para reflexionar:'}</strong><br>${data.rationale}`;
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if(currentQ < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score}/${quizData.length}`;
+            
+            let msg = "";
+            if(score === 10) msg = "¡Increíble! Tu fuente está llena del agua de vida.";
+            else if(score > 7) msg = "¡Muy bien! Tienes una mirada de contentamiento.";
+            else msg = "Buen intento. Recuerda que tu valor no está en lo que tienes, sino en quién eres en Cristo.";
+            document.getElementById('final-message').innerText = msg;
+        }
+    </script>
+</body>
+</html>
